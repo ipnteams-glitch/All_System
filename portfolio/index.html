@@ -55,6 +55,9 @@
   .tag{font-size:11px;padding:2px 7px;border-radius:4px;background:var(--panel2);border:1px solid var(--line)}
   .stale{color:var(--amber);border-color:var(--amber)}
   .live{color:var(--green);border-color:var(--green)}
+  .cell3d{text-align:right}
+  .link3d{display:inline-block;background:rgba(216,166,87,.12);border:1px solid rgba(216,166,87,.55);color:var(--gold);border-radius:6px;padding:3px 10px;font-size:12px;font-weight:600;text-decoration:none;white-space:nowrap}
+  .link3d:hover{background:rgba(216,166,87,.25)}
   .ctrl{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
   .ctrl label{font-size:12px;color:var(--muted)}
   .ctrl input{background:var(--panel2);border:1px solid var(--line);color:var(--txt);border-radius:6px;padding:6px 8px;font-size:13px}
@@ -105,12 +108,15 @@
     .tbl-wrap{overflow:visible}
     #tbl,#tbl tbody{display:block;width:100%}
     #tbl thead{display:none}
-    #tbl tr{display:grid;grid-template-columns:1fr 1fr;gap:2px 14px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:4px 12px 10px;margin-bottom:8px}
+    #tbl tr{display:grid;grid-template-columns:1fr 1fr auto;gap:2px 14px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:4px 12px 10px;margin-bottom:8px}
     #tbl tr:hover td{background:none}
     #tbl td{display:block;border:none;padding:6px 0 0;font-size:14px;text-align:left;white-space:normal;overflow-wrap:anywhere}
     #tbl td::before{content:attr(data-label);display:block;color:var(--muted);font-size:10px;margin-bottom:1px}
     #tbl td.celllabel{grid-column:1;grid-row:1;padding-top:10px;font-weight:600;font-size:15px}
-    body.shared #tbl td.celllabel{grid-column:1/-1}
+    body.shared #tbl td.celllabel{grid-column:1/3}
+    #tbl td.cell3d{grid-column:3;grid-row:1/span 3;align-self:center;justify-self:end;padding:0 0 0 8px;text-align:right}
+    #tbl td.cell3d::before{display:none}
+    #tbl td.cell3d .link3d{display:inline-flex;align-items:center;min-height:38px;padding:0 11px;font-size:12px}
     #tbl td.celllabel::before{display:none}
     #tbl td:first-child:not(.celllabel){grid-column:2;grid-row:1;align-self:center;padding-top:10px;text-align:right;font-size:12px;color:var(--muted)}
     #tbl td:first-child:not(.celllabel)::before{display:inline;font-size:11px;margin-right:4px}
@@ -318,6 +324,22 @@ async function clearPort(login){
   }catch(e){ alert("ลบไม่สำเร็จ"); }
 }
 
+// ---- 3D Officer availability (3d.forexcool.com) ----
+// /api/state answers 401 (locked = port has data) or 404 (port has no data).
+// CORS is *, so this page can check directly; results memoize per page load.
+const _has3d = new Map();
+function has3d(login){
+  const key = String(login);
+  if(_has3d.has(key)) return Promise.resolve(_has3d.get(key));
+  return fetch("https://3d.forexcool.com/api/state?port="+encodeURIComponent(key), {cache:"no-store"})
+    .then(r=>{
+      const ok = (r.status===401 || r.ok);
+      if(r.status===401 || r.status===404) _has3d.set(key, ok);
+      return ok;
+    })
+    .catch(()=>false);
+}
+
 function renderMine(){
   if(!MINE) return;
   const tok=document.getElementById("ctok"); if(tok) tok.value = MINE.collector_token || "";
@@ -347,7 +369,7 @@ function renderMine(){
 
   // table
   const cols=[...(SHARED?[]:[["login","Login"]]),["label","Label"],["net_profit","Net"],["_gain","Gain%"],
-    ["balance","Cost(ทุน)"],["max_equity_dd","MaxDD%"]].concat(SHARED?[]:[["_clear",""]]);
+    ["balance","Cost(ทุน)"],["max_equity_dd","MaxDD%"],["_3d","3D"]].concat(SHARED?[]:[["_clear",""]]);
   document.querySelector("#tbl thead").innerHTML="<tr>"+cols.map(c=>`<th>${c[1]}</th>`).join("")+"</tr>";
   const tb=document.querySelector("#tbl tbody"); tb.innerHTML="";
   const rows=[...(MINE.accounts||[])].sort((a,b)=>
@@ -358,6 +380,10 @@ function renderMine(){
       if(k==="_status") return a.stale?`<td data-label="Status"><span class="tag stale">stale ${a.age_sec}s</span></td>`:`<td data-label="Status"><span class="tag live">live</span></td>`;
       if(k==="_gain"){ const g=clampGain((+a.balance)?(+a.net_profit)/(+a.balance)*100:0); return `<td data-label="${lab}" class="${cls(g)}">${fmt(g,2)}%</td>`; }
       if(k==="_clear"){ return `<td class="delcell" data-label=""><button title="ลบพอร์ตนี้" onclick="clearPort('${a.login}')" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:16px;line-height:1;padding:2px 7px;border-radius:50%;transition:all .15s" onmouseover="this.style.color='#fff';this.style.background='var(--red)'" onmouseout="this.style.color='var(--muted)';this.style.background='none'">×</button></td>`; }
+      if(k==="_3d"){
+        const lg = (a.login==null)?"":String(a.login).trim();
+        return `<td class="cell3d" data-label="${lab}"${lg?` data-port="${lg}"`:""}></td>`;
+      }
       if(k==="max_equity_dd"){ const p=clampDD((+a.balance)?(+a.max_equity_dd)/(+a.balance)*100:0); return `<td data-label="${lab}" class="neg">${fmt(p,2)}%</td>`; }
       let v=a[k];
       if(["balance","equity","net_profit","closed_max_dd","max_equity_dd","cur_dd","profit_factor"].includes(k)) v=fmt(v);
@@ -367,6 +393,15 @@ function renderMine(){
       const lc=(k==="label")?" celllabel":"";
       return `<td data-label="${lab}" class="${c}${lc}">${v}</td>`;
     }).join("")+"</tr>");
+  }
+
+  // 3D Officer buttons: only for ports that have data on 3d.forexcool.com
+  for(const cell of tb.querySelectorAll("td.cell3d[data-port]")){
+    const p = cell.getAttribute("data-port");
+    has3d(p).then(ok=>{
+      if(!ok || !cell.isConnected) return;
+      cell.innerHTML = `<a class="link3d" href="https://3d.forexcool.com/${encodeURIComponent(p)}" target="_blank" rel="noopener" title="เปิดห้องเทรด 3D">3D Officer</a>`;
+    });
   }
 
   // combined daily in range
@@ -417,7 +452,7 @@ async function loadViewByEmail(email){
   document.getElementById("dlPanel").classList.add("hide");
   document.getElementById("overviewSec").classList.add("hide");
   document.getElementById("mineSec").classList.remove("hide");
-  const starts=(MINE.accounts||[]).map(a=>String(a.start_date||"").replace(/./g,"-")).filter(Boolean).sort();
+  const starts=(MINE.accounts||[]).map(a=>String(a.start_date||"").replace(/\./g,"-")).filter(Boolean).sort();
   document.getElementById("from").value = starts[0] || "2026-01-01";
   document.getElementById("to").value   = new Date().toISOString().slice(0,10);
   document.getElementById("updated").textContent = new Date().toLocaleTimeString();
