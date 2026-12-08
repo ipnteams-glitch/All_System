@@ -1,0 +1,81 @@
+==================================================
+ 3dFolio — คู่มือติดตั้ง (VPS)
+ Farm Portfolio + 3D Officer ใน EA ตัวเดียว
+==================================================
+
+3dFolio = 2 โมดูลในไฟล์เดียว ทำงานแยกกัน:
+  - FarmReporter  -> ส่งผลงานเข้า www.forexcool.com/portfolio
+  - 3D Officer    -> ส่งห้องเทรด 3D ที่ 3d.forexcool.com/<เลขพอร์ต>
+ถ้าโมดูลใดปิด/ไม่ผ่าน โมดูลอีกตัวยังทำงานปกติ
+
+สิ่งที่ต้องมี
+  - ไฟล์: FarmCollector.exe, 3dFolio.ex5, config.local.json, install.bat, run.bat
+  - Token จากหน้า Portfolio (ปุ่ม "ติดตั้ง Collector")
+  - (เฉพาะใช้ 3D) พอร์ตลงทะเบียนใน mt5.forexcool.com แล้ว
+
+--------------------------------------------------
+ขั้นที่ 1 — ใส่ Token
+--------------------------------------------------
+1) เปิด config.local.json ด้วย Notepad
+2) ใส่ Token ให้เป็น:
+   { "TOKEN": "วาง_TOKEN_ที่นี่" }
+3) Save
+   * Token ใช้ได้กับอีเมลเดียวเท่านั้น อย่าแชร์
+
+--------------------------------------------------
+ขั้นที่ 2 — ติดตั้ง Collector
+--------------------------------------------------
+1) แตกไฟล์ทั้งชุดไปที่  C:\FarmCollector\
+2) คลิกขวา install.bat -> Run as administrator
+   (ถ้าไม่ใช่ Administrator จะตั้ง auto-start ไม่ได้)
+3) install.bat จะทำให้:
+   - คัดลอก 3dFolio.ex5 ไปทุก MT5 terminal ที่พบ (โฟลเดอร์ SGH)
+   - ลบ FarmReporter.ex5 ตัวเก่าในโฟลเดอร์ SGH (กันเปิดซ้ำ)
+   - ตั้ง FarmCollector ให้เริ่มเองตอน logon
+   - เปิด collector ทันที
+4) ตรวจหน้าต่าง Collector: ต้องเห็น "live account(s)" และ "backend: ok"
+
+--------------------------------------------------
+ขั้นที่ 3 — ติดตั้ง EA ใน MT5  (1 chart ต่อ 1 พอร์ต)
+--------------------------------------------------
+1) เปิด MT5 -> Navigator -> Expert Advisors -> คลิกขวา -> Refresh
+2) ลาก  SGH\3dFolio  ใส่ 1 chart
+   แนะนำ chart ของ symbol ที่เทรดจริง เช่น XAUUSD M5
+3) ตั้งค่า input:
+   InpRepEnable     = true                (เปิด FarmReporter)
+   UserEmail        = อีเมลเจ้าของพอร์ต   (อีเมลเดียวกับตอนขอ Token)
+   StartDate        = 2026.01.01          (ค่าเริ่มต้น)
+   PublishIntervalS = 30
+   Inp3DEnable      = true                (เฉพาะลูกค้าที่ใช้ 3D)
+   InpViewPassword  = รหัสเข้าห้อง 3D     (ถ้าใช้ 3D)
+   FixBalance       = 0                   (0 = ใช้ balance จริง)
+4) กด OK -> เปิด AutoTrading
+5) ดู panel มุมซ้าย: Login / Email / 3D module: ON|OFF / Publish 30s
+
+--------------------------------------------------
+ตรวจผล
+--------------------------------------------------
+- Portfolio: www.forexcool.com/portfolio  -> เห็นพอร์ตภายใน 1-2 นาที
+- 3D: https://3d.forexcool.com/<เลขพอร์ต>  (ใส่รหัสที่ตั้งไว้)
+
+--------------------------------------------------
+ข้อควรรู้
+--------------------------------------------------
+- ถอด FarmReporter ตัวเก่าออกจากชาร์ตก่อน แล้วใช้ 3dFolio แทน
+  (ทั้งสองตัวเขียนไฟล์ report เดียวกัน จะทับกัน)
+- ใช้ 3D ต้องติ๊ก Allow DLL imports: Tools -> Options -> Expert Advisors
+- ถ้าไม่ใช้ 3D: ตั้ง Inp3DEnable = false (ไม่ต้องเปิด DLL)
+- 3D ไม่ผ่าน license/เน็ต: 3D จะหยุดแค่โมดูล 3D -> Portfolio ยังรายงานปกติ
+- ห้ามเปิด EA ซ้ำ 2 ตัวในพอร์ตเดียวกัน (ข้อมูลจะส่งซ้ำ)
+- Windows Defender ฟ้อง FarmCollector.exe -> Restore + Add exclusion
+
+--------------------------------------------------
+ปัญหาที่พบบ่อย
+--------------------------------------------------
+- "Cannot connect to License Server" -> เปิด Allow DLL imports / เช็คเน็ตเครื่องนั้น
+  (ระหว่าง offline 24 ชม. โมดูล 3D ไม่ส่ง แต่ Portfolio ยังทำงาน)
+- ขึ้น C05 "Account not found" -> เลขพอร์ตใน mt5.forexcool.com ไม่ตรงกับ MT5
+- Portfolio ไม่เห็นพอร์ต -> UserEmail ไม่ตรงกับ Token / collector ไม่ได้รัน
+
+เวอร์ชัน: 3dFolio 1.00 (2026-12-08)
+==================================================
