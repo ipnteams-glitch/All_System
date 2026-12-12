@@ -1,0 +1,7 @@
+# ai.txt — AI crawler permissions for forexcool.com
+User-agent: *
+Allow: /
+Sitemap: https://www.forexcool.com/sitemap.xml
+LLMs: https://www.forexcool.com/llms.txt
+Summary: https://www.forexcool.com/ai/summary.json
+FAQ: https://www.forexcool.com/ai/faq.json

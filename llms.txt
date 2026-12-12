@@ -1,0 +1,14 @@
+# COOL FARM (forexcool.com)
+
+> COOL FARM ให้เช่าซอฟต์แวร์ EA Forex หลายกลยุทธ์สำหรับ MetaTrader 5 (MT5) ฝึกบริหารฟาร์มเทรดบนพอร์ต Demo ทดลองฟรี 14 วัน
+
+## Main Pages
+- [Home (TH)](https://www.forexcool.com/): หน้าหลัก COOL FARM — เช่า EA Forex หลายกลยุทธ์ ทดลองฟรี 14 วัน
+- [Home (EN)](https://www.forexcool.com/index_en.html): English version — Multi-Strategy Gold Trading System (MT5)
+- [Trading Room](https://www.forexcool.com/trading_room.html): ห้องเทรดและข้อมูลระบบ
+- [Privacy Policy](https://www.forexcool.com/privacy.html): นโยบายความเป็นส่วนตัว
+- [Sitemap](https://www.forexcool.com/sitemap.xml): แผนผังเว็บไซต์
+
+## AI Discovery
+- [AI Summary](https://www.forexcool.com/ai/summary.json): Structured site summary
+- [AI FAQ](https://www.forexcool.com/ai/faq.json): Frequently asked questions
